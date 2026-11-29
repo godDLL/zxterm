@@ -454,6 +454,16 @@ placeVolume();
 const probe = new Audio(); probe.volume = 0.5;
 if (probe.volume !== 0.5) $('#vol').hidden = true;
 
+// the visualization is its own file, fetched only on a desktop-sized screen with a mouse
+const desktop = matchMedia('(min-width:900px) and (min-height:620px) and (hover:hover) and (pointer:fine)');
+function loadViz() {
+  if (!desktop.matches) return;
+  desktop.removeEventListener('change', loadViz);
+  document.body.append(Object.assign(document.createElement('script'), { src: 'viz.js' }));
+}
+desktop.addEventListener('change', loadViz);
+loadViz();
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#next').onclick = () => { fails = 0; step(1); };
 $('#prev').onclick = () => { if (media.currentTime > 3) media.currentTime = 0; else step(-1); };
