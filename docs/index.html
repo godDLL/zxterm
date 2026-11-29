@@ -39,7 +39,8 @@ button{font:inherit;color:var(--ink);background:var(--blood);border:0;border-rad
 .off{background:#1d1517;color:var(--dim)}
 input[type=range]{flex:1;accent-color:var(--blood);min-width:0}
 .t{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px}
-#cats{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}#cats button{padding:6px 12px}#shuffle{border:1px solid #3a2026}#cats button[title]{width:33px;height:33px;padding:0;border-radius:50%}
+#cats{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}#cats button{padding:6px 12px}#cats #shuffle,#shuffle{border:1px solid #3a2026;padding:6px 12px}#t-star,#t-vocal,#cats #t-star,#cats #t-vocal{flex:none;width:33px;height:33px;padding:0;border-radius:50%}
+#searchrow #shuffle{flex:none}
 #q{width:100%;font:inherit;background:#120d0f;color:var(--ink);border:1px solid #3a2026;border-radius:6px;padding:9px}
 ol{list-style:none;padding:0 0 0 16px;margin:8px 0 40px -16px}ol[data-count]::after{content:attr(data-count);display:block;text-align:center;color:var(--dim);font-size:13px;padding:12px}
 li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #1c1416;cursor:pointer}
@@ -49,8 +50,9 @@ li.on{background:#2a0d13;position:relative}li.on::before{content:'';position:abs
   #split{display:block;position:relative;cursor:col-resize;touch-action:none}
   #split::after{content:'';position:absolute;left:5px;top:50%;width:3px;height:56px;margin-top:-28px;border-radius:2px;background:#3a2026}
   #split:hover::after,#split.drag::after{background:var(--blood)}
-  main{max-width:1200px;height:100vh;display:grid;grid-template-columns:minmax(260px,var(--l,1fr)) 28px minmax(320px,var(--r,1fr));grid-template-rows:minmax(0,1fr)}
+  main{max-width:1200px;height:100vh;display:grid;grid-template-columns:minmax(260px,var(--l,1fr)) 28px minmax(520px,var(--r,1fr));grid-template-rows:minmax(0,1fr)}
   #player{overflow:auto;width:100%;max-width:max(240px,calc(100vh - 200px));justify-self:center}
+  #searchrow{gap:8px}#searchrow #vol{width:90px}
   #library{display:flex;flex-direction:column;min-height:0}
   #library ol{flex:1;overflow:auto;margin-bottom:0}
 }
@@ -376,6 +378,7 @@ SHOWN.forEach(name => {
     rebuild();
     status(`${(tip || name).toLowerCase()} ${mask & 1 << bit ? 'on' : 'off'}`);
   };
+  b.id = 't-' + name;
   $('#cats').append(b);
 });
 
@@ -408,6 +411,14 @@ try { const v = localStorage.getItem('vol'); if (v !== null) media.volume = $('#
 $('#stage').onclick = toggle;
 
 const wide = matchMedia('(min-width:900px)');
+
+// wide screens: shuffle, favourites and instrumental sit before the search field
+function placeToggles() {
+  const three = ['#shuffle', '#t-star', '#t-vocal'].map($);
+  if (wide.matches) $('#searchrow').prepend(...three); else $('#cats').prepend(...three);
+}
+wide.addEventListener('change', placeToggles);
+placeToggles();
 
 // wide screens: drag the divider to share the width; remembered in this browser
 function setSplit(f) {                         // f: left share, 0..1; null = half and half
@@ -469,8 +480,8 @@ const keys = {
   '[': () => volumeKey(-0.05),
   ']': () => volumeKey(0.05),
   'z': () => $('#shuffle').click(),
-  'Z': () => $('#cats [title=Favourites]').click(),
-  'x': () => $('#cats [title=Instrumental]').click(),
+  'Z': () => $('#t-star').click(),
+  'x': () => $('#t-vocal').click(),
 };
 addEventListener('keydown', e => {
   if (e.target.id === 'q') { if (e.key === 'Escape') e.target.blur(); return; }
