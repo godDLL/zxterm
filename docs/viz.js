@@ -1,5 +1,5 @@
-// Visualization for the Skating Matador player: bass, middle and treble as a red circle,
-// a green square and a blue triangle. Lives next to index.html, which loads it on desktop only.
+// Visualization for the Skating Matador player, low to high: red circle, purple "!", green
+// square, orange "?", blue triangle. Lives next to index.html, which loads it on desktop only.
 // Uses the page's `media` (the audio element) and `desktop` (the screen test).
 (() => {
 const style = document.createElement('style');
@@ -7,22 +7,34 @@ style.textContent = `
 #viz{display:none}
 @media (min-width:900px) and (min-height:620px) and (hover:hover) and (pointer:fine){
   #player{max-width:max(240px,calc(100vh - 322px));overflow-x:hidden}
-  #viz{display:flex;justify-content:center;align-items:center;gap:48px;height:116px;position:relative;z-index:1;pointer-events:none}
-  #viz i{width:60px;height:60px;transform-origin:50% 50%;will-change:transform}
-  #viz i:nth-child(1){background:#e0303a;border-radius:50%}
-  #viz i:nth-child(2){background:#2fbf5a}
-  #viz i:nth-child(3){background:#3a6ff0;clip-path:polygon(50% 0,100% 100%,0 100%);
+  #viz{display:flex;justify-content:center;align-items:center;justify-content:center;gap:48px;height:116px;position:relative;z-index:1;pointer-events:none}
+  #viz i{flex:none;width:60px;height:60px;transform-origin:50% 50%;will-change:transform}
+  #viz .circle{background:#e0303a;border-radius:50%}
+  #viz .square{background:#2fbf5a}
+  #viz .triangle{background:#3a6ff0;clip-path:polygon(50% 0,100% 100%,0 100%);
     height:52px;transform-origin:50% 66.667%;position:relative;top:-8.7px}   /* equilateral, turning about its own centre */
+  /* 60% of the others, dropped into the gaps: the margins give back all the room they would take */
+  #viz .bang,#viz .ask{width:36px;height:36px;margin:0 -42px;position:relative;z-index:1}
+  #viz svg{display:block;width:100%;height:100%;overflow:visible}
+  #viz .bang{color:#9b4de0}
+  #viz .ask{color:#f28c28}
 }
 `;
 document.head.append(style);
 const box = document.createElement('div');
 box.id = 'viz'; box.setAttribute('aria-hidden', 'true');
-box.innerHTML = '<i></i><i></i><i></i>';
+const dot = '<circle cx="30" cy="52" r="8.5"/>';
+const mark = path => `<svg viewBox="0 0 60 60" fill="currentColor">${path}${dot}</svg>`;
+box.innerHTML = '<i class="circle"></i>'
+  + `<i class="bang">${mark('<path d="M18 0h24l-7 40h-10z"/>')}</i>`
+  + '<i class="square"></i>'
+  + `<i class="ask">${mark('<path d="M16 17c0-9 6-13 14-13s14 5 14 13c0 11-14 10-14 24" fill="none" stroke="currentColor" stroke-width="13"/>')}</i>`
+  + '<i class="triangle"></i>';
 document.querySelector('#player').append(box);
 
-const bands = [[40, 160], [255, 1800], [4000, 12000]];   // Hz: circle, square, triangle
-const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], peak: -100, usual: -100, size: 0, speed: 0 }));
+// Hz, in screen order: circle, !, square, ?, triangle. The marks take the gaps between the others.
+const bands = [[40, 160], [160, 255], [255, 1800], [1800, 4000], [4000, 12000]];
+const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], spin: i % 2 ? -1 : 1, peak: -100, usual: -100, size: 0, speed: 0 }));
 const TURN = 13000;                         // ms for one full turn, while the music plays
 let audio = null, analyser = null, spectrum, drawing = 0, angle = 0, last = 0, live = 0;      // live: 0 at rest .. 1 playing
 // scale while playing, from quiet to a full hit: [width, height]
@@ -66,7 +78,7 @@ function draw() {
     s.speed = (s.speed + (hit - s.size) * 0.35) * 0.6;   // a spring, for the squish
     s.size += s.speed;
     const [x, y] = LOW.map((low, k) => 1 - live + live * (low + s.size * (HIGH[k] - low)));
-    s.el.style.transform = `scale(${x}, ${y}) rotate(${angle}deg)`;   // squish stays level
+    s.el.style.transform = `scale(${x}, ${y}) rotate(${s.spin * angle}deg)`;   // squish stays level
     if (Math.abs(s.size) > 0.002 || Math.abs(s.speed) > 0.002) moving = true;
   }
   if (!media.paused || moving) drawing = requestAnimationFrame(draw);
