@@ -21,7 +21,7 @@ box.id = 'viz'; box.setAttribute('aria-hidden', 'true');
 box.innerHTML = '<i></i><i></i><i></i>';
 document.querySelector('#player').append(box);
 
-const bands = [[40, 160], [300, 2000], [4000, 12000]];   // Hz: circle, square, triangle
+const bands = [[40, 160], [255, 1800], [4000, 12000]];   // Hz: circle, square, triangle
 const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], peak: -100, usual: -100, size: 0, speed: 0 }));
 const TURN = 13000;                         // ms for one full turn, while the music plays
 let audio = null, analyser = null, spectrum, drawing = 0, angle = 0, last = 0;
