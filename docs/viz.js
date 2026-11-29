@@ -1,5 +1,5 @@
-// Visualization for the Skating Matador player, low to high: red circle, purple "!", green
-// square, orange "?", blue triangle. Lives next to index.html, which loads it on desktop only.
+// Visualization for the Skating Matador player, low to high: red circle, purple "!", blue
+// square, orange "?", green triangle. Lives next to index.html, which loads it on desktop only.
 // Uses the page's `media` (the audio element) and `desktop` (the screen test).
 (() => {
 const style = document.createElement('style');
@@ -10,8 +10,8 @@ style.textContent = `
   #viz{display:flex;justify-content:center;align-items:center;justify-content:center;gap:48px;height:116px;position:relative;z-index:1;pointer-events:none}
   #viz i{flex:none;width:60px;height:60px;transform-origin:50% 50%;will-change:transform}
   #viz .circle{background:#e0303a;border-radius:50%}
-  #viz .square{background:#2fbf5a}
-  #viz .triangle{background:#3a6ff0;clip-path:polygon(50% 0,100% 100%,0 100%);
+  #viz .square{background:#3a6ff0}
+  #viz .triangle{background:#2fbf5a;clip-path:polygon(50% 0,100% 100%,0 100%);
     height:52px;transform-origin:50% 66.667%;position:relative;top:-8.7px}   /* equilateral, turning about its own centre */
   /* 60% of the others, dropped into the gaps: the margins give back all the room they would take */
   #viz .bang,#viz .ask{width:36px;height:36px;margin:0 -42px;position:relative;z-index:1}
