@@ -44,8 +44,12 @@ input[type=range]{flex:1;accent-color:var(--blood);min-width:0}
 ol{list-style:none;padding:0 0 0 16px;margin:8px 0 40px -16px}ol[data-count]::after{content:attr(data-count);display:block;text-align:center;color:var(--dim);font-size:13px;padding:12px}
 li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #1c1416;cursor:pointer}
 li.on{background:#2a0d13;position:relative}li.on::before{content:'';position:absolute;right:calc(100% - 1px);top:0;bottom:0;width:17px;background:inherit;clip-path:polygon(0 50%,100% 0,100% 100%)}li .tags{display:none;font:italic 13px Georgia,serif;opacity:.65;text-align:right;max-width:40%}li.on .tags{display:inline}@media (hover:hover){li:hover .tags{display:inline}}li .star{background:none;flex:none;width:32px;height:32px;padding:0;font-size:22px;line-height:1;border:1px solid transparent;border-radius:50%}li .star[aria-pressed=false]{color:var(--dim)}li .star.inst{border-color:var(--ink)}li span.t{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}li span.n{flex:1;min-width:0;font:22px 'Matador',Georgia,serif;letter-spacing:-.04em;overflow-wrap:anywhere;-webkit-text-stroke:.4px #000}li.on span.n{-webkit-text-stroke-color:#2a0d13}
+#split{display:none}
 @media (min-width:900px){
-  main{max-width:1200px;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+  #split{display:block;position:relative;cursor:col-resize;touch-action:none}
+  #split::after{content:'';position:absolute;left:5px;top:50%;width:3px;height:56px;margin-top:-28px;border-radius:2px;background:#3a2026}
+  #split:hover::after,#split.drag::after{background:var(--blood)}
+  main{max-width:1200px;height:100vh;display:grid;grid-template-columns:minmax(260px,var(--l,1fr)) 28px minmax(320px,var(--r,1fr));grid-template-rows:minmax(0,1fr)}
   #player{overflow:auto;width:100%;max-width:max(240px,calc(100vh - 200px));justify-self:center}
   #library{display:flex;flex-direction:column;min-height:0}
   #library ol{flex:1;overflow:auto;margin-bottom:0}
@@ -59,9 +63,10 @@ li.on{background:#2a0d13;position:relative}li.on::before{content:'';position:abs
     <div class="row"><span class="t" id="now">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="seek"><span class="t" id="len">0:00</span></div>
     <div id="note"></div>
   </section>
+  <div id="split" role="separator" aria-orientation="vertical" title="drag to resize, double-click to reset"></div>
   <section id="library">
-    <div id="cats"><button id="shuffle" class="off" aria-pressed="false">shuffle</button></div>
     <div id="searchrow"><input id="q" placeholder="search"><select id="collab" aria-label="collaborator"><option value="">feat.</option></select><input type="range" id="vol" min="0" max="1" step="0.01" value="0.67" aria-label="volume"></div>
+    <div id="cats"><button id="shuffle" class="off" aria-pressed="false">shuffle</button></div>
     <ol id="list"></ol>
   </section>
 </main>
@@ -114,6 +119,7 @@ function cover(t) {
   return covers.get(t.id);
 }
 let artFor, artTurn = 0;
+const FLIP = 0.87;                          // size at the middle of the flip
 async function setArt(t) {
   const id = t ? t.id : null;
   if (id === artFor) return;
@@ -130,17 +136,19 @@ async function setArt(t) {
     ready.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
     return;
   }
-  const half = el.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
+  const half = el.animate([{ transform: 'rotateY(0) scale(1)' }, { transform: `rotateY(90deg) scale(${FLIP})` }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
   await half.finished.catch(() => {});
   if (turn !== artTurn) return;
   el.replaceWith(ready); fit();
-  ready.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0)' }], { duration: 150, easing: 'ease-out' });
+  ready.animate([{ transform: `rotateY(-90deg) scale(${FLIP})` }, { transform: 'rotateY(0) scale(1)' }], { duration: 150, easing: 'ease-out' });
 }
 
 // a cover more than 20% smaller than its box is shown pixel for pixel, not stretched
 function fit() {
-  const el = $('#art'), size = Math.max(el.naturalWidth, el.naturalHeight);
-  el.style.objectFit = size && size < 0.8 * $('#stage').clientWidth ? 'none' : 'contain';
+  const el = $('#art'), size = Math.max(el.naturalWidth, el.naturalHeight), width = $('#stage').clientWidth;
+  el.style.objectFit = size && size < 0.8 * width ? 'none' : 'contain';
+  // a far enough viewpoint that, with the shrink, no corner leaves the box at any point of the flip
+  $('#stage').style.perspective = Math.max(1000, 6.2 * width) + 'px';
 }
 new ResizeObserver(fit).observe($('#stage'));
 
@@ -400,6 +408,28 @@ try { const v = localStorage.getItem('vol'); if (v !== null) media.volume = $('#
 $('#stage').onclick = toggle;
 
 const wide = matchMedia('(min-width:900px)');
+
+// wide screens: drag the divider to share the width; remembered in this browser
+function setSplit(f) {                         // f: left share, 0..1; null = half and half
+  const st = document.querySelector('main').style;
+  if (f === null) { st.removeProperty('--l'); st.removeProperty('--r'); }
+  else { st.setProperty('--l', f + 'fr'); st.setProperty('--r', (1 - f) + 'fr'); }
+  try { f === null ? localStorage.removeItem('split') : localStorage.setItem('split', f); } catch {}
+}
+try { const f = +localStorage.getItem('split'); if (f >= 0.25 && f <= 0.75) setSplit(f); } catch {}
+$('#split').onpointerdown = e => {
+  e.preventDefault();
+  const bar = e.currentTarget;
+  bar.setPointerCapture(e.pointerId); bar.classList.add('drag');
+  bar.onpointermove = m => {
+    const left = $('#player').parentElement, box = left.getBoundingClientRect(), css = getComputedStyle(left);
+    const from = box.left + parseFloat(css.paddingLeft);
+    const room = box.width - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - bar.offsetWidth;
+    setSplit(Math.round(Math.min(0.75, Math.max(0.25, (m.clientX - from - bar.offsetWidth / 2) / room)) * 1000) / 1000);
+  };
+  bar.onlostpointercapture = () => { bar.onpointermove = null; bar.classList.remove('drag'); };
+};
+$('#split').ondblclick = () => setSplit(null);
 // narrow Android: no slider, play at full and let the phone's volume buttons do it
 const android = /Android/i.test(navigator.userAgent);
 function placeVolume() {
