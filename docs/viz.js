@@ -34,9 +34,12 @@ document.querySelector('#player').append(box);
 
 // Hz, in screen order: circle, !, square, ?, triangle. The marks take the gaps between the others.
 const bands = [[40, 160], [160, 255], [255, 1800], [1800, 4000], [4000, 12000]];
-const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], spin: i % 2 ? -1 : 1, peak: -100, usual: -100, size: 0, speed: 0 }));
+// Each turns at a very slightly different rate, so they slide out of step: per 25 s of music
+// each gains or loses this many frames (at 60 a second) on the circle. Screen order.
+const DRIFT = [0, 2, -1, 3, 1];
+const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], spin: i % 2 ? -1 : 1, rate: 1 + DRIFT[i] / 60 / 25, peak: -100, usual: -100, size: 0, speed: 0 }));
 const TURN = 13000;                         // ms for one full turn, while the music plays
-let audio = null, analyser = null, spectrum, drawing = 0, angle = 0, last = 0, live = 0;      // live: 0 at rest .. 1 playing
+let audio = null, analyser = null, spectrum, drawing = 0, played = 0, last = 0, live = 0;      // live: 0 at rest .. 1 playing
 // scale while playing, from quiet to a full hit: [width, height]
 const LOW = [0.6, 0.6], HIGH = [1.86, 1.56];
 
@@ -63,7 +66,7 @@ function draw() {
   const hz = audio.sampleRate / analyser.fftSize;
   let moving = false;
   const now = performance.now();
-  if (!media.paused && last) angle = (angle + Math.min(now - last, 100) / TURN * 360) % 360;
+  if (!media.paused && last) played += Math.min(now - last, 100);   // ms of turning so far
   last = media.paused ? 0 : now;
   live += ((media.paused ? 0 : 1) - live) * 0.15;      // ease between resting size and playing range
   if (live > 0.002 && media.paused) moving = true;
@@ -78,7 +81,7 @@ function draw() {
     s.speed = (s.speed + (hit - s.size) * 0.35) * 0.6;   // a spring, for the squish
     s.size += s.speed;
     const [x, y] = LOW.map((low, k) => 1 - live + live * (low + s.size * (HIGH[k] - low)));
-    s.el.style.transform = `scale(${x}, ${y}) rotate(${s.spin * angle}deg)`;   // squish stays level
+    s.el.style.transform = `scale(${x}, ${y}) rotate(${s.spin * (played * s.rate / TURN * 360 % 360)}deg)`;   // squish stays level
     if (Math.abs(s.size) > 0.002 || Math.abs(s.speed) > 0.002) moving = true;
   }
   if (!media.paused || moving) drawing = requestAnimationFrame(draw);
