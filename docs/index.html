@@ -83,6 +83,8 @@ li.on{background:#2a0d13;position:relative}li.on::before{content:'';position:abs
   <tr><td><kbd>z</kbd></td><td>shuffle</td></tr>
   <tr><td><kbd>shift</kbd> <kbd>Z</kbd></td><td>favourites only</td></tr>
   <tr><td><kbd>x</kbd></td><td>instrumental only</td></tr>
+  <tr><td><kbd>v</kbd></td><td>visualization on / off</td></tr>
+  <tr><td><kbd>/</kbd></td><td>search (esc to leave)</td></tr>
   <tr><td><kbd>?</kbd></td><td>show / hide this</td></tr>
 </table></div>
 <script>
@@ -496,11 +498,13 @@ const keys = {
   'Escape': () => help.hidden = true,
   ',': () => $('#prev').click(),
   '.': () => $('#next').click(),
+  '/': () => { help.hidden = true; $('#q').focus(); $('#q').select(); },   // Escape leaves it
   '[': () => volumeKey(-0.05),
   ']': () => volumeKey(0.05),
   'z': () => $('#shuffle').click(),
   'Z': () => $('#t-star').click(),
   'x': () => $('#t-vocal').click(),
+  'v': () => $('#viz')?.dispatchEvent(new Event('dblclick')),   // only there on desktop
 };
 addEventListener('keydown', e => {
   if (e.target.id === 'q') { if (e.key === 'Escape') e.target.blur(); return; }
