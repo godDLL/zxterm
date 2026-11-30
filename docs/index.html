@@ -32,7 +32,7 @@ h1{font:400 40px/1.1 'Matador',Georgia,serif;letter-spacing:-.04em;margin:0 0 2p
 /* volume and timeline: just a bar filled up to the level, no handle. --v follows the value. */
 #searchrow #vol,#side #vol,#seek{appearance:none;-webkit-appearance:none;height:16px;cursor:pointer;border-radius:2px;background:linear-gradient(90deg,#888 calc(var(--v,.67)*100%),#332c2e 0) center/100% 5px no-repeat}
 #vol::-webkit-slider-thumb,#seek::-webkit-slider-thumb{-webkit-appearance:none;width:0;height:16px}#vol::-moz-range-thumb,#seek::-moz-range-thumb{width:0;height:16px;border:0;padding:0}
-#seek{margin:0;background-image:linear-gradient(90deg,var(--blood) calc(var(--v,0)*100%),#332c2e 0)}
+#seek{margin:0;background-image:linear-gradient(90deg,var(--blood) calc(var(--v,0)*100%),#332c2e 0);background-size:100% 10px}
 .row{display:flex;gap:8px;align-items:center;margin:10px 0}#titlerow,.row,#subrow{padding-right:8px}
 #subrow{display:flex;align-items:baseline;gap:10px}#sub{flex:1;min-width:0}#sub .dim{color:var(--dim)}#sub .rest{color:var(--ink)}
 #status{color:var(--dim);opacity:0;font-size:12px;text-align:right;white-space:nowrap;transition:opacity .4s}
