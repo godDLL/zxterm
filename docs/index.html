@@ -51,7 +51,7 @@ li.on{background:#2a0d13;position:relative}li.on::before{content:'';position:abs
   #split::after{content:'';position:absolute;left:5px;top:50%;width:3px;height:56px;margin-top:-28px;border-radius:2px;background:#3a2026}
   #split:hover::after,#split.drag::after{background:var(--blood)}
   main{max-width:1200px;height:100vh;display:grid;grid-template-columns:minmax(260px,var(--l,1fr)) 28px minmax(520px,var(--r,1fr));grid-template-rows:minmax(0,1fr)}
-  #player{overflow:auto;width:100%;max-width:max(240px,calc(100vh - 200px));justify-self:center}
+  #player{overflow:hidden;width:100%;max-width:max(240px,calc(100vh - 200px));justify-self:center}
   #searchrow{gap:8px}#searchrow #vol{width:90px}
   #library{display:flex;flex-direction:column;min-height:0}
   #library ol{flex:1;overflow:auto;margin-bottom:0}
