@@ -7,7 +7,9 @@ style.textContent = `
 #viz{display:none}
 @media (min-width:900px) and (min-height:620px) and (hover:hover) and (pointer:fine){
   #player{max-width:max(240px,calc(100vh - 322px))}
-  #viz{display:flex;justify-content:center;align-items:center;justify-content:center;gap:48px;height:116px;position:relative;z-index:1;pointer-events:none}
+  #viz{display:flex;justify-content:center;align-items:center;justify-content:center;gap:48px;height:116px;position:relative;z-index:1;user-select:none}
+  #viz i{pointer-events:none}   /* grown shapes must not block what is around them */
+  #viz.off i{visibility:hidden}
   #viz i{display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:#fff;font:bold 78px/1 ui-monospace,'DejaVu Sans Mono','Liberation Mono',monospace;flex:none;width:60px;height:60px;transform-origin:50% 50%;will-change:transform}
   #viz .circle{background:#9b4de0;border-radius:50%;padding-top:5px}
   #viz .square{background:#3a6ff0;padding-top:5px}
@@ -32,6 +34,15 @@ box.innerHTML = '<i class="square">K</i>'
   + `<i class="ask">${mark('<path d="M16 17c0-9 6-13 14-13s14 5 14 13c0 11-14 10-14 24" fill="none" stroke="currentColor" stroke-width="13"/>')}</i>`
   + '<i class="triangle">Z</i>';
 document.querySelector('#player').append(box);
+// Double-click the spot (or press v, see index.html) to switch it off and on; remembered here.
+// Switched off, the spot keeps its room, so nothing moves and it can be clicked again.
+try { box.classList.toggle('off', localStorage.getItem('viz') === 'off'); } catch {}
+box.ondblclick = () => {
+  const off = box.classList.toggle('off');
+  try { localStorage.setItem('viz', off ? 'off' : 'on'); } catch {}
+  status(`visualization ${off ? 'off' : 'on'}`);
+  draw();
+};
 
 // Hz, in screen order: square, !, circle, ?, triangle. The marks take the gaps between the others.
 const bands = [[40, 160], [160, 255], [255, 1800], [1800, 4000], [4000, 12000]];
@@ -69,7 +80,7 @@ addEventListener('keydown', listen, true);
 
 function draw() {
   cancelAnimationFrame(drawing);
-  if (!analyser) return;
+  if (!analyser || box.classList.contains('off')) { last = 0; return; }
   analyser.getFloatFrequencyData(spectrum);
   const hz = audio.sampleRate / analyser.fftSize;
   let moving = false;
