@@ -106,10 +106,10 @@ const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60
 const abs = (t, path) => new URL(path, base).href;
 const startOf = i => i ? 24 + (i - 1) * 72 : 0;   // seconds where part i begins; the uploader cuts to match
 const when = t => Date.parse(t.d) || 0;     // fields: id, t title, a artist, d date, c categories, s seconds, k kind, p parts
-// in tracks.json c, s, k, p travel together as x: "c:s:k:p", and the artist "~" is me
+// in tracks.json c, s, k, p travel together as x: "c:s:k:p", and an artist starting "~" starts with my name
 function unpack({ id, t, a, d, x }) {
   const [c, s, k, p] = x.split(':');
-  return { id, t, a: a === '~' ? 'Skating Matador' : a, d, c: +c, s: +s, k, p: +p };
+  return { id, t, a: a.replace(/^~/, 'Skating Matador'), d, c: +c, s: +s, k, p: +p };
 }
 const extOf = t => t.k === 'mp3' ? 'mp3' : 'm4a';
 const mimeOf = t => ({ mp3: 'audio/mpeg', opus: 'audio/mp4; codecs="opus"', m4a: 'audio/mp4; codecs="mp4a.40.2"' })[t.k];
