@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<script>location.replace('https://smplayer.pages.dev/')</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Skating Matador Music</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -109,7 +108,8 @@ const TRACKS_URL = 'tracks.json';          // next to this page on GitHub Pages
 const NO_COVER = 'tracks-no_cover.jpg';
 const CATS = ['star', 'vocal', 'metal', 'jazz', 'groove', 'chill', 'dance', 'flow'];   // bit 0 .. bit 7, never reorder
 const SHOWN = ['star', 'vocal', 'metal', 'jazz', 'groove', 'flow', 'chill', 'dance'];  // order on screen
-const COLLABS = [['⚜️', 'E'], ['🕶️', 'Skopy']];  // symbol in the song title, name; add more here
+// symbol in the song title ('' if they have none: then only the artist field is searched), name
+const COLLABS = [['⚜️', 'E'], ['🕶️', 'Skopy'], ['', 'JBProtocol'], ['', 'Mike Knightfall'], ['', 'Puretexture']];
 const $ = s => document.querySelector(s);
 const media = new Audio();
 
@@ -367,7 +367,7 @@ function list() {
   const q = plain($('#q').value), ol = $('#list');
   ol.textContent = '';
   // a collaborator's symbol also finds songs that name them in the artist field, as a whole word
-  const mate = COLLABS.find(([mark]) => plain(mark) === q.trim());
+  const mate = COLLABS.find(([mark, name]) => plain(mark || name) === q.trim());
   const named = mate && new RegExp(`(?<![\\p{L}\\p{N}])${mate[1]}(?![\\p{L}\\p{N}])`, 'iu');
   let total = 0;
   for (const t of queue) {
@@ -513,7 +513,7 @@ $('#shuffle').onclick = e => {
   status(`shuffle ${shuffled ? 'on' : 'off'}`);
 };
 $('#q').oninput = () => { $('#collab').value = ''; list(); };
-for (const [mark, name] of COLLABS) $('#collab').add(new Option(mark + ' ' + name, mark));
+for (const [mark, name] of COLLABS) $('#collab').add(new Option(mark ? mark + ' ' + name : name, mark || name));
 $('#collab').onchange = e => { $('#q').value = e.target.value; list(); e.target.blur(); };
 const help = $('#help');
 help.onclick = () => help.hidden = true;
