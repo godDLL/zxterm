@@ -424,7 +424,7 @@ placeToggles();
 function setSplit(f) {                         // f: left share, 0..1; null = half and half
   const st = document.querySelector('main').style;
   if (f === null) { st.removeProperty('--l'); st.removeProperty('--r'); }
-  else { st.setProperty('--l', f + 'fr'); st.setProperty('--r', (1 - f) + 'fr'); }
+  else { st.setProperty('--l', f * 100 + 'fr'); st.setProperty('--r', (1 - f) * 100 + 'fr');   /* shares below 1fr misbehave once a column hits its minimum */ }
   try { f === null ? localStorage.removeItem('split') : localStorage.setItem('split', f); } catch {}
 }
 try { const f = +localStorage.getItem('split'); if (f >= 0.25 && f <= 0.75) setSplit(f); } catch {}
