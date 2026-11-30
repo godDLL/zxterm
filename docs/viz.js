@@ -1,5 +1,5 @@
-// Visualization for the Skating Matador player, low to high: red circle, purple "!", blue
-// square, orange "?", green triangle. Lives next to index.html, which loads it on desktop only.
+// Visualization for the Skating Matador player, low to high: purple circle (K), red "!", blue
+// square (H), orange "?", green triangle (Z). Lives next to index.html, which loads it on desktop only.
 // Uses the page's `media` (the audio element) and `desktop` (the screen test).
 (() => {
 const style = document.createElement('style');
@@ -8,15 +8,15 @@ style.textContent = `
 @media (min-width:900px) and (min-height:620px) and (hover:hover) and (pointer:fine){
   #player{max-width:max(240px,calc(100vh - 322px));overflow-x:hidden}
   #viz{display:flex;justify-content:center;align-items:center;justify-content:center;gap:48px;height:116px;position:relative;z-index:1;pointer-events:none}
-  #viz i{flex:none;width:60px;height:60px;transform-origin:50% 50%;will-change:transform}
-  #viz .circle{background:#e0303a;border-radius:50%}
+  #viz i{display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:#fff;font:normal 30px/1 Matador,sans-serif;flex:none;width:60px;height:60px;transform-origin:50% 50%;will-change:transform}
+  #viz .circle{background:#9b4de0;border-radius:50%}
   #viz .square{background:#3a6ff0}
   #viz .triangle{background:#2fbf5a;clip-path:polygon(50% 0,100% 100%,0 100%);
-    height:52px;transform-origin:50% 66.667%;position:relative;top:-8.7px}   /* equilateral, turning about its own centre */
+    height:52px;padding-top:17.3px;font-size:24px;transform-origin:50% 66.667%;position:relative;top:-8.7px}   /* equilateral, turning about its own centre */
   /* 60% of the others, dropped into the gaps: the margins give back all the room they would take */
   #viz .bang,#viz .ask{width:36px;height:36px;margin:0 -42px;position:relative;z-index:1}
   #viz svg{display:block;width:100%;height:100%;overflow:visible}
-  #viz .bang{color:#9b4de0}
+  #viz .bang{color:#e0303a}
   #viz .ask{color:#f28c28}
 }
 `;
@@ -25,11 +25,11 @@ const box = document.createElement('div');
 box.id = 'viz'; box.setAttribute('aria-hidden', 'true');
 const dot = '<circle cx="30" cy="52" r="8.5"/>';
 const mark = path => `<svg viewBox="0 0 60 60" fill="currentColor">${path}${dot}</svg>`;
-box.innerHTML = '<i class="circle"></i>'
+box.innerHTML = '<i class="circle">K</i>'
   + `<i class="bang">${mark('<path d="M18 0h24l-7 40h-10z"/>')}</i>`
-  + '<i class="square"></i>'
+  + '<i class="square">H</i>'
   + `<i class="ask">${mark('<path d="M16 17c0-9 6-13 14-13s14 5 14 13c0 11-14 10-14 24" fill="none" stroke="currentColor" stroke-width="13"/>')}</i>`
-  + '<i class="triangle"></i>';
+  + '<i class="triangle">Z</i>';
 document.querySelector('#player').append(box);
 
 // Hz, in screen order: circle, !, square, ?, triangle. The marks take the gaps between the others.
@@ -37,9 +37,14 @@ const bands = [[40, 160], [160, 255], [255, 1800], [1800, 4000], [4000, 12000]];
 // Each turns at a very slightly different rate, so they slide out of step: per 25 s of music
 // each gains or loses this many frames (at 60 a second) on the circle. Screen order.
 const DRIFT = [0, 2, -1, 3, 1];
-const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], spin: i % 2 ? -1 : 1, rate: 1 + DRIFT[i] / 60 / 25, peak: -100, usual: -100, size: 0, speed: 0 }));
+const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], spin: i % 2 ? -1 : 1, rate: 1 + DRIFT[i] / 60 / 25, angle: 0, burst: 0, way: 1, peak: -100, usual: -100, size: 0 }));
 const TURN = 13000;                         // ms for one full turn, while the music plays
-let audio = null, analyser = null, spectrum, drawing = 0, played = 0, last = 0, live = 0;      // live: 0 at rest .. 1 playing
+// Every 24 frames (at 60 a second) one shape, picked at random, rushes for a moment:
+// three times its usual angle, either way round.
+const EVERY = 24 * 1000 / 60, BURST = 300, RUSH = 3;
+const FALL = 0.8;                           // share of the size kept each frame on the way down
+const SKEW = 2;                             // above 1, sizes lean small: only strong hits get big
+let audio = null, analyser = null, spectrum, drawing = 0, since = 0, last = 0, live = 0;      // live: 0 at rest .. 1 playing
 // scale while playing, from quiet to a full hit: [width, height]
 const LOW = [0.6, 0.6], HIGH = [1.86, 1.56];
 
@@ -51,7 +56,7 @@ async function listen() {
   if (audio.state !== 'running') await audio.resume();
   if (analyser || audio.state !== 'running') return;
   analyser = audio.createAnalyser();
-  analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.5;
+  analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.05;
   spectrum = new Float32Array(analyser.frequencyBinCount);
   audio.createMediaElementSource(media).connect(analyser).connect(audio.destination);
   draw();
@@ -66,7 +71,13 @@ function draw() {
   const hz = audio.sampleRate / analyser.fftSize;
   let moving = false;
   const now = performance.now();
-  if (!media.paused && last) played += Math.min(now - last, 100);   // ms of turning so far
+  const step = !media.paused && last ? Math.min(now - last, 100) : 0;   // ms of turning since the last frame
+  since += step;
+  if (since >= EVERY) {
+    since %= EVERY;
+    const s = shapes[Math.floor(Math.random() * shapes.length)];
+    s.burst = BURST; s.way = Math.random() < 0.5 ? -1 : 1;
+  }
   last = media.paused ? 0 : now;
   live += ((media.paused ? 0 : 1) - live) * 0.15;      // ease between resting size and playing range
   if (live > 0.002 && media.paused) moving = true;
@@ -78,11 +89,14 @@ function draw() {
     s.peak = Math.max(db, s.peak - 0.15, -100);          // follows the song's own loudness
     if (db > -100) s.usual += (db - s.usual) * 0.04;     // recent average: only what rises above it bops
     const hit = media.paused || !(db > -100) ? 0 : Math.min(1, Math.max(0, (db - s.usual) / Math.max(6, s.peak - s.usual)));
-    s.speed = (s.speed + (hit - s.size) * 0.35) * 0.6;   // a spring, for the squish
-    s.size += s.speed;
-    const [x, y] = LOW.map((low, k) => 1 - live + live * (low + s.size * (HIGH[k] - low)));
-    s.el.style.transform = `scale(${x}, ${y}) rotate(${s.spin * (played * s.rate / TURN * 360 % 360)}deg)`;   // squish stays level
-    if (Math.abs(s.size) > 0.002 || Math.abs(s.speed) > 0.002) moving = true;
+    s.size = Math.max(hit, s.size * FALL);               // jumps up at once, drops fast
+    const rushed = Math.min(step, s.burst);
+    s.burst -= rushed;
+    s.angle = (s.angle + (rushed * RUSH * s.way + (step - rushed) * s.spin) * s.rate / TURN * 360) % 360;
+    const grow = s.size ** SKEW;
+    const [x, y] = LOW.map((low, k) => 1 - live + live * (low + grow * (HIGH[k] - low)));
+    s.el.style.transform = `scale(${x}, ${y}) rotate(${s.angle}deg)`;   // squish stays level
+    if (s.size > 0.002) moving = true;
   }
   if (!media.paused || moving) drawing = requestAnimationFrame(draw);
 }
