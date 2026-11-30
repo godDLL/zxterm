@@ -26,8 +26,9 @@ style.textContent = `
   main.big{display:block;height:auto;max-width:900px}
   main.big #split{display:none}
   main.big #player{max-width:none}
-  main.big #player>:not(#viz){max-width:var(--cover);margin-left:auto;margin-right:auto}
-  main.big #viz{zoom:var(--zoom);height:170px}
+  main.big #player>:not(#viz){max-width:var(--cover);margin-left:auto;margin-right:auto;transition:max-width .1s}
+  main.big #viz{zoom:var(--zoom);height:170px;transition:height .1s}
+  main.big #viz.gone{height:0}   /* switched off here: the cover and controls grow into its room */
   main.big #library{display:block;max-width:640px;margin:0 auto}
   main.big #library ol{overflow:visible}
 }
@@ -44,16 +45,19 @@ box.innerHTML = '<i class="square">K</i>'
   + '<i class="triangle">Z</i>';
 document.querySelector('#player').append(box);
 // Off, the spot keeps its room, so nothing moves. Hovering it shows the shapes for a look,
-// a click keeps them, a double-click (or v, see index.html) hides them. Remembered here.
-try { box.classList.toggle('gone', localStorage.getItem('viz') === 'off'); } catch {}
+// a click keeps them, a double-click (or v, see index.html) hides them. Hidden until asked for;
+// the choice is remembered here.
+box.classList.add('gone');
+try { box.classList.toggle('gone', localStorage.getItem('viz') !== 'on'); } catch {}
 const FADE = 100;
 let fading = 0;                             // keep drawing until then, so it moves while it fades
-function set(off) {
+function set(off, quiet) {
   if (off) fading = performance.now() + FADE;
   box.classList.toggle('gone', off);
   box.classList.remove('peek');             // just hidden: no preview until the mouse comes back
   try { localStorage.setItem('viz', off ? 'off' : 'on'); } catch {}
-  status(`visualization ${off ? 'off' : 'on'}`);
+  if (!quiet) status(`visualization ${off ? 'off' : 'on'}`);
+  if (main.classList.contains('big')) measure();
   draw();
 }
 box.onclick = () => { if (box.classList.contains('gone')) set(false); };
@@ -66,20 +70,23 @@ box.onmouseleave = () => {
 };
 const hidden = () => box.matches('.gone:not(.peek)') && performance.now() > fading;
 
-// f: the large view. Sizes follow the window: the visualization gets up to 45% of its height.
+// f: the large view. Sizes follow the window: the visualization gets up to 45% of its height,
+// and when it is switched off the cover takes that room too.
 const main = document.querySelector('main');
 function measure() {
   const zoom = Math.max(1, Math.min((main.clientWidth - 32) / 380, innerHeight * 0.45 / 170));
   main.style.setProperty('--zoom', zoom.toFixed(3));
-  main.style.setProperty('--cover', Math.round(Math.max(240, innerHeight - 170 * zoom - 190)) + 'px');
+  const taken = box.classList.contains('gone') ? 0 : 170 * zoom;
+  main.style.setProperty('--cover', Math.round(Math.max(240, Math.min(main.clientWidth - 32, innerHeight - taken - 190))) + 'px');
 }
 function large(on) {
   if (on && !desktop.matches) return;
+  if (!on && !main.classList.contains('big')) return;
   main.classList.toggle('big', on);
   // the browser goes full screen with it; if it refuses, the large view still works in the window
   if (on) document.documentElement.requestFullscreen?.().catch(() => {});
   else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  if (!on) return;
+  if (!on) { set(true, true); return; }          // leaving the large view puts the visualization away
   measure(); scrollTo(0, 0);
   if (box.classList.contains('gone')) set(false);
 }
