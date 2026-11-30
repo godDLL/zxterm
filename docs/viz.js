@@ -38,12 +38,14 @@ const bands = [[40, 160], [160, 255], [255, 1800], [1800, 4000], [4000, 12000]];
 // Each turns at a very slightly different rate, so they slide out of step: per 25 s of music
 // each gains or loses this many frames (at 60 a second) on the circle. Screen order.
 const DRIFT = [0, 2, -1, 3, 1];
-const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], spin: i % 2 ? -1 : 1, rate: 1 + DRIFT[i] / 60 / 25, angle: 0, burst: 0, way: 1, peak: -100, usual: -100, size: 0 }));
+const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], spin: i % 2 ? -1 : 1, rate: 1 + DRIFT[i] / 60 / 25, angle: 0, burst: 0, way: 1, peak: -100, usual: -100, size: 0, big: false }));
 const TURN = 13000;                         // ms for one full turn, while the music plays
 // Every 24 frames (at 60 a second) one shape, picked at random, rushes for a moment:
 // three times its usual angle, either way round.
 const EVERY = 24 * 1000 / 60, BURST = 300, RUSH = 3;
 const FALL = 0.8;                           // share of the size kept each frame on the way down
+// A big hit, into the top 20% of the size range, lets go five times slower until it is down to 20%.
+const BIG = 0.8, SMALL = 0.2, SLOW = 5;
 const SKEW = 2;                             // above 1, sizes lean small: only strong hits get big
 let audio = null, analyser = null, spectrum, drawing = 0, since = 0, last = 0, live = 0;      // live: 0 at rest .. 1 playing
 // scale while playing, from quiet to a full hit: [width, height]
@@ -90,11 +92,12 @@ function draw() {
     s.peak = Math.max(db, s.peak - 0.15, -100);          // follows the song's own loudness
     if (db > -100) s.usual += (db - s.usual) * 0.04;     // recent average: only what rises above it bops
     const hit = media.paused || !(db > -100) ? 0 : Math.min(1, Math.max(0, (db - s.usual) / Math.max(6, s.peak - s.usual)));
-    s.size = Math.max(hit, s.size * FALL);               // jumps up at once, drops fast
+    s.size = Math.max(hit, s.size * (s.big ? FALL ** (1 / SLOW) : FALL));   // jumps up at once, drops fast
     const rushed = Math.min(step, s.burst);
     s.burst -= rushed;
     s.angle = (s.angle + (rushed * RUSH * s.way + (step - rushed) * s.spin) * s.rate / TURN * 360) % 360;
-    const grow = s.size ** SKEW;
+    const grow = s.size ** SKEW;                         // 0..1 of the size range, as seen
+    if (grow >= BIG) s.big = true; else if (grow <= SMALL) s.big = false;
     const [x, y] = LOW.map((low, k) => 1 - live + live * (low + grow * (HIGH[k] - low)));
     s.el.style.transform = `scale(${x}, ${y}) rotate(${s.angle}deg)`;   // squish stays level
     if (s.size > 0.002) moving = true;
