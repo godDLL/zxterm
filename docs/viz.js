@@ -21,6 +21,15 @@ style.textContent = `
   #viz svg{display:block;width:100%;height:100%;overflow:visible}
   #viz .bang{color:#e0303a}
   #viz .ask{color:#f28c28}
+  /* f: one column as on a phone, the visualization large. Its box keeps room for the biggest
+     shapes, so what follows stays put. The page scrolls to reach the list. */
+  main.big{display:block;height:auto;max-width:900px}
+  main.big #split{display:none}
+  main.big #player{max-width:none}
+  main.big #player>:not(#viz){max-width:var(--cover);margin-left:auto;margin-right:auto}
+  main.big #viz{zoom:var(--zoom);height:170px}
+  main.big #library{display:block;max-width:640px;margin:0 auto}
+  main.big #library ol{overflow:visible}
 }
 `;
 document.head.append(style);
@@ -56,6 +65,29 @@ box.onmouseleave = () => {
   box.classList.remove('peek');
 };
 const hidden = () => box.matches('.gone:not(.peek)') && performance.now() > fading;
+
+// f: the large view. Sizes follow the window: the visualization gets up to 45% of its height.
+const main = document.querySelector('main');
+function measure() {
+  const zoom = Math.max(1, Math.min((main.clientWidth - 32) / 380, innerHeight * 0.45 / 170));
+  main.style.setProperty('--zoom', zoom.toFixed(3));
+  main.style.setProperty('--cover', Math.round(Math.max(240, innerHeight - 170 * zoom - 190)) + 'px');
+}
+function large(on) {
+  if (on && !desktop.matches) return;
+  main.classList.toggle('big', on);
+  // the browser goes full screen with it; if it refuses, the large view still works in the window
+  if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!on) return;
+  measure(); scrollTo(0, 0);
+  if (box.classList.contains('gone')) set(false);
+}
+// Esc in full screen goes to the browser, not to the page: leave the large view along with it
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) large(false); });
+box.addEventListener('vizbig', () => large(!main.classList.contains('big')));
+box.addEventListener('vizsmall', () => large(false));
+addEventListener('resize', () => { if (!desktop.matches) large(false); else if (main.classList.contains('big')) measure(); });
 
 // Hz, in screen order: square, !, circle, ?, triangle. The marks take the gaps between the others.
 const bands = [[40, 160], [160, 255], [255, 1800], [1800, 4000], [4000, 12000]];
