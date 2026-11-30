@@ -6,7 +6,7 @@ const style = document.createElement('style');
 style.textContent = `
 #viz{display:none}
 @media (min-width:900px) and (min-height:620px) and (hover:hover) and (pointer:fine){
-  #player{max-width:max(240px,calc(100vh - 322px));overflow-x:hidden}
+  #player{max-width:max(240px,calc(100vh - 322px))}
   #viz{display:flex;justify-content:center;align-items:center;justify-content:center;gap:48px;height:116px;position:relative;z-index:1;pointer-events:none}
   #viz i{display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:#fff;font:bold 78px/1 ui-monospace,'DejaVu Sans Mono','Liberation Mono',monospace;flex:none;width:60px;height:60px;transform-origin:50% 50%;will-change:transform}
   #viz .circle{background:#9b4de0;border-radius:50%;padding-top:5px}
