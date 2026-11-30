@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Skating Matador</title>
+<title>Skating Matador Music</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -79,12 +79,12 @@ li.on{background:#2a0d13;position:relative}li.on::before{content:'';position:abs
     <div id="coverrow"><div id="stage" title="Play/Pause"><img id="art" alt=""><svg id="over" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M33 24v52L76 50z"/></svg><div id="spin"></div></div></div>
     <div id="titlerow"><h1><span id="title">Skating Matador</span> <a id="suno" target="_blank" rel="noopener" aria-label="open on suno.com" title="open on suno.com" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 4h6v6M20 4l-9 9M10 5H5v14h14v-5"/></svg></a></h1><button id="prev" aria-label="previous">⏮</button><button id="next" aria-label="next">⏭</button></div>
     <div id="subrow"><div id="sub"></div><div id="side"><div id="status" role="status"></div></div></div>
-    <div class="row"><span class="t" id="now">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="seek"><span class="t" id="len">0:00</span></div>
+    <div class="row"><span class="t" id="now">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="seek"><span class="t" id="len">_:__</span></div>
     <div id="note"></div>
   </section>
   <div id="split" role="separator" aria-orientation="vertical" title="drag to resize, double-click to reset"></div>
   <section id="library">
-    <div id="searchrow"><input id="q" placeholder="search"><select id="collab" aria-label="collaborator"><option value="">feat.</option></select><button type="button" id="helpbtn" class="off" title="keyboard shortcuts (?)" aria-label="keyboard shortcuts">?</button><input type="range" id="vol" min="0" max="1" step="0.01" value="0.67" aria-label="volume"></div>
+    <div id="searchrow"><input id="q" placeholder="search"><select id="collab" aria-label="collaborator"><option value="">feat.</option></select><button type="button" id="helpbtn" class="off" title="keyboard shortcuts [shift] [?]" aria-label="keyboard shortcuts">?</button><input type="range" id="vol" min="0" max="1" step="0.01" value="0.67" aria-label="volume"></div>
     <div id="cats"><button id="shuffle" class="off" aria-pressed="false">shuffle</button></div>
     <ol id="list"></ol>
   </section>
@@ -105,7 +105,7 @@ li.on{background:#2a0d13;position:relative}li.on::before{content:'';position:abs
 </table></div>
 <script>
 const TRACKS_URL = 'tracks.json';          // next to this page on GitHub Pages
-const NO_COVER = 'https://goddll.github.io/zxterm/tracks-no_cover.jpg';
+const NO_COVER = 'tracks-no_cover.jpg';
 const CATS = ['star', 'vocal', 'metal', 'jazz', 'groove', 'chill', 'dance', 'flow'];   // bit 0 .. bit 7, never reorder
 const SHOWN = ['star', 'vocal', 'metal', 'jazz', 'groove', 'flow', 'chill', 'dance'];  // order on screen
 const COLLABS = [['⚜️', 'E'], ['🕶️', 'Skopy']];  // symbol in the song title, name; add more here
