@@ -84,6 +84,7 @@ li.on{background:#2a0d13;position:relative}li.on::before{content:'';position:abs
   <tr><td><kbd>shift</kbd> <kbd>Z</kbd></td><td>favourites only</td></tr>
   <tr><td><kbd>x</kbd></td><td>instrumental only</td></tr>
   <tr><td><kbd>v</kbd></td><td>visualization on / off</td></tr>
+  <tr><td><kbd>f</kbd></td><td>large visualization (esc to leave)</td></tr>
   <tr><td><kbd>/</kbd></td><td>search (esc to leave)</td></tr>
   <tr><td><kbd>?</kbd></td><td>show / hide this</td></tr>
 </table></div>
@@ -500,7 +501,8 @@ addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(
 const volumeKey = d => { if (!$('#vol').hidden) { setVolume(media.volume + d); sayVolume(); } };
 const keys = {
   '?': () => help.hidden = !help.hidden,
-  'Escape': () => help.hidden = true,
+  'f': () => $('#viz')?.dispatchEvent(new Event('vizbig')),
+  'Escape': () => { if (help.hidden) $('#viz')?.dispatchEvent(new Event('vizsmall')); help.hidden = true; },
   ',': () => $('#prev').click(),
   '.': () => $('#next').click(),
   '/': () => { help.hidden = true; $('#q').focus(); $('#q').select(); },   // Escape leaves it
