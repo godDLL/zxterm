@@ -1,5 +1,5 @@
-// Visualization for the Skating Matador player, low to high: purple circle (K), red "!", blue
-// square (H), orange "?", green triangle (Z). Lives next to index.html, which loads it on desktop only.
+// Visualization for the Skating Matador player, low to high: blue square (K), red "!", purple
+// circle (H), orange "?", green triangle (Z). Lives next to index.html, which loads it on desktop only.
 // Uses the page's `media` (the audio element) and `desktop` (the screen test).
 (() => {
 const style = document.createElement('style');
@@ -26,17 +26,17 @@ const box = document.createElement('div');
 box.id = 'viz'; box.setAttribute('aria-hidden', 'true');
 const dot = '<circle cx="30" cy="52" r="8.5"/>';
 const mark = path => `<svg viewBox="0 0 60 60" fill="currentColor">${path}${dot}</svg>`;
-box.innerHTML = '<i class="circle">K</i>'
+box.innerHTML = '<i class="square">K</i>'
   + `<i class="bang">${mark('<path d="M18 0h24l-7 40h-10z"/>')}</i>`
-  + '<i class="square">H</i>'
+  + '<i class="circle">H</i>'
   + `<i class="ask">${mark('<path d="M16 17c0-9 6-13 14-13s14 5 14 13c0 11-14 10-14 24" fill="none" stroke="currentColor" stroke-width="13"/>')}</i>`
   + '<i class="triangle">Z</i>';
 document.querySelector('#player').append(box);
 
-// Hz, in screen order: circle, !, square, ?, triangle. The marks take the gaps between the others.
+// Hz, in screen order: square, !, circle, ?, triangle. The marks take the gaps between the others.
 const bands = [[40, 160], [160, 255], [255, 1800], [1800, 4000], [4000, 12000]];
 // Each turns at a very slightly different rate, so they slide out of step: per 25 s of music
-// each gains or loses this many frames (at 60 a second) on the circle. Screen order.
+// each gains or loses this many frames (at 60 a second) on the first shape. Screen order.
 const DRIFT = [0, 2, -1, 3, 1];
 const shapes = [...document.querySelectorAll('#viz i')].map((el, i) => ({ el, band: bands[i], spin: i % 2 ? -1 : 1, rate: 1 + DRIFT[i] / 60 / 25, angle: 0, burst: 0, way: 1, peak: -100, usual: -100, size: 0, big: false }));
 const TURN = 13000;                         // ms for one full turn, while the music plays
