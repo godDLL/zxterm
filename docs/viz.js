@@ -8,11 +8,12 @@ style.textContent = `
 @media (min-width:900px) and (min-height:620px) and (hover:hover) and (pointer:fine){
   #player{max-width:max(240px,calc(100vh - 322px));overflow-x:hidden}
   #viz{display:flex;justify-content:center;align-items:center;justify-content:center;gap:48px;height:116px;position:relative;z-index:1;pointer-events:none}
-  #viz i{display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:#fff;font:normal 30px/1 Matador,sans-serif;flex:none;width:60px;height:60px;transform-origin:50% 50%;will-change:transform}
-  #viz .circle{background:#9b4de0;border-radius:50%}
-  #viz .square{background:#3a6ff0}
-  #viz .triangle{background:#2fbf5a;clip-path:polygon(50% 0,100% 100%,0 100%);
-    height:52px;padding-top:17.3px;font-size:24px;transform-origin:50% 66.667%;position:relative;top:-8.7px}   /* equilateral, turning about its own centre */
+  #viz i{display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:#fff;font:bold 78px/1 ui-monospace,'DejaVu Sans Mono','Liberation Mono',monospace;flex:none;width:60px;height:60px;transform-origin:50% 50%;will-change:transform}
+  #viz .circle{background:#9b4de0;border-radius:50%;padding-top:5px}
+  #viz .square{background:#3a6ff0;padding-top:5px}
+  #viz .triangle{
+    height:52px;padding-top:21.3px;font-size:62px;transform-origin:50% 66.667%;position:relative;top:-8.7px}   /* equilateral, turning about its own centre */
+  #viz .triangle::before{content:'';position:absolute;inset:0;z-index:-1;background:#2fbf5a;clip-path:polygon(50% 0,100% 100%,0 100%)}   /* clipped apart from the letter, so the Z is not cut off */
   /* 60% of the others, dropped into the gaps: the margins give back all the room they would take */
   #viz .bang,#viz .ask{width:36px;height:36px;margin:0 -42px;position:relative;z-index:1}
   #viz svg{display:block;width:100%;height:100%;overflow:visible}
